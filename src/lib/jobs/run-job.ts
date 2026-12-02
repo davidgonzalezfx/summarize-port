@@ -8,6 +8,7 @@ import { createChat, deleteChat } from "../store/chats"
 import { getSource, getSourceText } from "../store/sources"
 
 import { describeError } from "./error-log"
+import { appendLiveText, finishLiveText, startLiveText } from "./live-text"
 import { applyJobEvent, IllegalJobTransition, type JobEvent } from "./state"
 import { updateJob } from "./store"
 import { FAILED_MESSAGE, runSummary } from "./summary-run"
@@ -56,6 +57,7 @@ async function generate(job: Job, signal: AbortSignal, deps: RunDeps, onProgress
     text,
     settings,
     signal: AbortSignal.any([signal, AbortSignal.timeout(MODEL_TIMEOUT_MS)]),
+    onDelta: (delta) => appendLiveText(job.id, delta),
     onProgress,
   })
   return { title: outcome.title, answer: outcome.answer, usage: toUsage(job.snapshot, job.model, outcome.usage) }
@@ -101,6 +103,15 @@ async function recordCompletion(jobId: string, chatId: string, usage: Usage): Pr
 /** The whole life of one run after it leaves the queue. Every store write for the job happens here. */
 export async function runJob(job: Job, signal: AbortSignal, deps: RunDeps): Promise<void> {
   if (!(await tryTransition(job.id, { type: "start" }))) return
+  startLiveText(job.id)
+  try {
+    await execute(job, signal, deps)
+  } finally {
+    finishLiveText(job.id)
+  }
+}
+
+async function execute(job: Job, signal: AbortSignal, deps: RunDeps): Promise<void> {
   const onProgress = throttle(
     (charsReceived: number) => void tryTransition(job.id, { type: "progress", charsReceived }),
     PROGRESS_INTERVAL_MS,

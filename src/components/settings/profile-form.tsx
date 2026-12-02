@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 
-import { saveProfileRequest } from "@/components/common/api"
+import { fetchPriceSuggestion, saveProfileRequest } from "@/components/common/api"
 import { ConnectionFields } from "@/components/settings/connection-fields"
 import { toProfileDraft, toProfilePayload, type ProfileDraft, type UpdateProfileDraft } from "@/components/settings/draft"
 import { ModelField } from "@/components/settings/model-field"
@@ -23,9 +23,33 @@ export function ProfileForm({
   const [draft, setDraft] = useState<ProfileDraft>(() => toProfileDraft(profile))
   const [priceError, setPriceError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [suggesting, setSuggesting] = useState(false)
+  const [priceStatus, setPriceStatus] = useState("")
 
-  const update: UpdateProfileDraft = (key, value) => setDraft((current) => ({ ...current, [key]: value }))
+  const update: UpdateProfileDraft = (key, value) => {
+    setDraft((current) => ({ ...current, [key]: value }))
+    if (key === "baseUrl" || key === "model") setPriceStatus("")
+  }
   const endpointChanged = profile !== null && (draft.baseUrl !== profile.baseUrl || draft.apiKey !== profile.apiKey)
+
+  async function suggestPrices() {
+    setSuggesting(true)
+    const result = await fetchPriceSuggestion(draft.baseUrl, draft.model)
+    setSuggesting(false)
+    if (!result.ok) {
+      setPriceStatus(result.error)
+    } else if (!result.suggestion) {
+      setPriceStatus("No known price for this model. Enter prices yourself.")
+    } else {
+      const { provider, model, inputPricePerMTok, outputPricePerMTok } = result.suggestion
+      setDraft((current) => ({
+        ...current,
+        inputPrice: String(inputPricePerMTok),
+        outputPrice: String(outputPricePerMTok),
+      }))
+      setPriceStatus(`Suggested from models.dev: ${provider}/${model}`)
+    }
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -90,6 +114,14 @@ export function ProfileForm({
         <div className="grid gap-4 sm:grid-cols-2">
           <PriceInput id="inputPrice" label="Input" value={draft.inputPrice} onChange={(value) => update("inputPrice", value)} />
           <PriceInput id="outputPrice" label="Output" value={draft.outputPrice} onChange={(value) => update("outputPrice", value)} />
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="button" variant="outline" size="sm" onClick={suggestPrices} disabled={suggesting || saving}>
+            {suggesting ? "Suggesting…" : "Suggest prices"}
+          </Button>
+          <p aria-live="polite" className="text-muted-foreground text-xs">
+            {priceStatus}
+          </p>
         </div>
         {priceError && (
           <p role="alert" className="text-destructive text-xs">

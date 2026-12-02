@@ -19,7 +19,7 @@ type StoppedStatus = Extract<JobStatus, "failed" | "cancelled" | "interrupted">
 const STOPPED_MESSAGE: Record<StoppedStatus, string> = {
   failed: "Could not summarize this source. Try again.",
   cancelled: "This summary was cancelled.",
-  interrupted: "The summary stopped when the server restarted.",
+  interrupted: "Summary was interrupted. Retry to run it again.",
 }
 
 /** Maps the current job (or the extraction that has no job yet) to what the summarize stepper shows. */

@@ -74,7 +74,7 @@ describe("toStepperState", () => {
 
   it("explains an interrupted job and offers a retry", () => {
     const result = toStepperState(job("interrupted"), false)
-    expect(result.problem).toBe("The summary stopped when the server restarted.")
+    expect(result.problem).toBe("Summary was interrupted. Retry to run it again.")
     expect(result.canRetry).toBe(true)
   })
 })

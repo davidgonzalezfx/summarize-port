@@ -3,6 +3,7 @@ import { z } from "zod"
 import type { SettingsDraft } from "@/components/settings/draft"
 import type { ProfileCreateInput, ProfilePatchInput } from "@/lib/store/profile-schema"
 import type { PublicJob } from "@/lib/jobs/types"
+import type { PriceSuggestion } from "@/lib/pricing/suggest"
 import type { PublicProfile, PublicSettings, RawFileSummary } from "@/lib/store/types"
 
 const errorBodySchema = z.object({ ok: z.literal(false), error: z.string() })
@@ -206,3 +207,53 @@ export async function dismissJob(id: string): Promise<void> {
   const response = await fetch(`/api/jobs/${encodeURIComponent(id)}`, { method: "DELETE" })
   if (!response.ok) throw new Error(await readErrorMessage(response, "Could not dismiss the summary."))
 }
+
+const priceSuggestionSchema = z.discriminatedUnion("ok", [
+  z.object({
+    ok: z.literal(true),
+    suggestion: z
+      .object({
+        provider: z.string(),
+        model: z.string(),
+        inputPricePerMTok: z.number(),
+        outputPricePerMTok: z.number(),
+      })
+      .nullable(),
+  }),
+  errorBodySchema,
+])
+
+export type PriceSuggestionResult = { ok: true; suggestion: PriceSuggestion | null } | { ok: false; error: string }
+
+/** Looks up a known price for a base URL and model. Never throws. */
+export async function fetchPriceSuggestion(baseUrl: string, model: string): Promise<PriceSuggestionResult> {
+  try {
+    const query = new URLSearchParams({ baseUrl, model })
+    const response = await fetch(`/api/pricing/suggest?${query.toString()}`, { cache: "no-store" })
+    const parsed = priceSuggestionSchema.safeParse(await response.json().catch(() => null))
+    if (!parsed.success) return { ok: false, error: "The price lookup could not be read." }
+    return parsed.data.ok ? { ok: true, suggestion: parsed.data.suggestion } : { ok: false, error: parsed.data.error }
+  } catch {
+    return { ok: false, error: "The price lookup could not be loaded." }
+  }
+}
+
+/** The text a running job has produced after `offset` characters. Empty once the job is no longer running. */
+export async function fetchJobText(id: string, offset: number): Promise<JobText | { ok: false; error: string }> {
+  const response = await fetch(`/api/jobs/${encodeURIComponent(id)}/text?offset=${offset}`, { cache: "no-store" })
+  const parsed = jobTextResponseSchema.safeParse(await response.json().catch(() => null))
+  if (!parsed.success) throw new Error("Could not load the summary text.")
+  return parsed.data
+}
+
+export type JobText = { ok: true; text: string; offset: number; status: PublicJob["status"] }
+
+const jobTextResponseSchema: z.ZodType<JobText | { ok: false; error: string }> = z.discriminatedUnion("ok", [
+  z.object({
+    ok: z.literal(true),
+    text: z.string(),
+    offset: z.number(),
+    status: z.enum(["queued", "running", "done", "failed", "cancelled", "interrupted"]),
+  }),
+  errorBodySchema,
+])

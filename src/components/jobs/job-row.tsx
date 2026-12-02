@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState } from "react"
 import { toast } from "sonner"
 
@@ -14,6 +15,7 @@ import type { JobStatus, PublicJob } from "@/lib/jobs/types"
 export function JobRow({ job, label, onAction }: { job: PublicJob; label: string; onAction: () => void }) {
   const [busy, setBusy] = useState(false)
   const active = isActiveJob(job.status)
+  const linkable = active || job.status === "failed" || job.status === "interrupted"
 
   async function run(action: () => Promise<unknown>, fallback: string) {
     setBusy(true)
@@ -30,9 +32,22 @@ export function JobRow({ job, label, onAction }: { job: PublicJob; label: string
 
   return (
     <li className="flex items-center gap-3 px-3 py-2 text-sm">
-      <span className={cn("size-2 shrink-0 rounded-full", indicatorClass(job.status))} aria-hidden />
+      {active ? (
+        <span
+          aria-hidden
+          className="border-primary size-3 shrink-0 rounded-full border-2 border-t-transparent motion-safe:animate-spin"
+        />
+      ) : (
+        <span className={cn("size-2 shrink-0 rounded-full", indicatorClass(job.status))} aria-hidden />
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate">{label}</span>
+        {linkable ? (
+          <Link href={`/jobs/${job.id}`} className="truncate hover:underline">
+            {label}
+          </Link>
+        ) : (
+          <span className="truncate">{label}</span>
+        )}
         <span aria-live="polite" className="text-muted-foreground text-xs">
           {jobStatusLabel(job.status)}
           {!active && job.error ? `: ${job.error}` : ""}
@@ -77,7 +92,6 @@ export function JobRow({ job, label, onAction }: { job: PublicJob; label: string
 }
 
 function indicatorClass(status: JobStatus): string {
-  if (isActiveJob(status)) return "bg-primary motion-safe:animate-pulse"
   if (status === "failed") return "bg-destructive"
   return "bg-muted-foreground"
 }

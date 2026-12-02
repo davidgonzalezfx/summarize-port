@@ -18,6 +18,7 @@ export async function runSummary({
   text,
   settings,
   signal,
+  onDelta,
   onProgress,
 }: {
   model: LanguageModel
@@ -25,6 +26,7 @@ export async function runSummary({
   text: string
   settings: Settings
   signal: AbortSignal
+  onDelta: (delta: string) => void
   onProgress: (charsReceived: number) => void
 }): Promise<SummaryOutcome> {
   const request = buildSummaryRequest({ source, text, settings })
@@ -41,6 +43,7 @@ export async function runSummary({
   for await (const part of result.fullStream) {
     if (part.type === "text-delta") {
       answer += part.text
+      onDelta(part.text)
       onProgress(answer.length)
     } else if (part.type === "error") {
       throw new Error("Generation failed", { cause: part.error })
