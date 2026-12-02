@@ -10,13 +10,17 @@ import { NAV } from "@/components/shell/nav"
 const isTyping = (el: EventTarget | null) =>
   el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
 
+const isInPopup = (el: EventTarget | null) =>
+  el instanceof Element &&
+  el.closest('[role="listbox"], [role="menu"], [role="combobox"], [data-slot="select-content"]') !== null
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
     let gPressedAt = 0
     const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
+      if (isTyping(e.target) || isInPopup(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === "g") {
         gPressedAt = Date.now()
         return

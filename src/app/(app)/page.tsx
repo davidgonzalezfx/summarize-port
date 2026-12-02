@@ -1,8 +1,16 @@
-export default function SummarizePage() {
+import { RecentChats } from "@/components/summary/recent-chats"
+import { SummarizeWorkspace } from "@/components/summary/summarize-workspace"
+import { listChats } from "@/lib/store/chats"
+import { getSettings } from "@/lib/store/settings"
+
+export const dynamic = "force-dynamic"
+
+export default async function SummarizePage() {
+  const [settings, chats] = await Promise.all([getSettings(), listChats()])
   return (
-    <div className="p-6">
-      <h1 className="text-xl font-semibold">Summarize</h1>
-      <p className="text-muted-foreground mt-2">TODO: URL input and summary chat.</p>
+    <div className="flex flex-col gap-8">
+      <SummarizeWorkspace defaultModel={settings.model} />
+      <RecentChats chats={chats} />
     </div>
   )
 }

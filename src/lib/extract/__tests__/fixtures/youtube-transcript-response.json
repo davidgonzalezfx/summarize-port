@@ -1,0 +1,25 @@
+{
+  "actions": [
+    {
+      "updateEngagementPanelAction": {
+        "content": {
+          "transcriptRenderer": {
+            "content": {
+              "transcriptSearchPanelRenderer": {
+                "body": {
+                  "transcriptSegmentListRenderer": {
+                    "initialSegments": [
+                      { "transcriptSegmentRenderer": { "startMs": "0", "endMs": "2400", "snippet": { "runs": [{ "text": "Hello " }, { "text": "world" }] } } },
+                      { "transcriptSegmentRenderer": { "startMs": "2400", "endMs": "4000", "snippet": { "runs": [{ "text": "  second line " }] } } },
+                      { "transcriptSegmentRenderer": { "startMs": "4000", "endMs": "4100", "snippet": { "runs": [{ "text": "" }] } } }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
