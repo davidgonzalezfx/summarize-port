@@ -1,6 +1,5 @@
 import { DeleteRawButton } from "@/components/raw/delete-raw-button"
 import { Badge } from "@/components/ui/badge"
-import { ScrollArea } from "@/components/ui/scroll-area"
 import type { RawFile } from "@/components/raw/types"
 import { cn } from "@/lib/utils"
 
@@ -16,10 +15,10 @@ export function RawFileList({
   onDeleted: (id: string) => void
 }) {
   return (
-    <ScrollArea className="h-[70vh] rounded-md border">
+    <div className="h-[70vh] overflow-y-auto rounded-md border">
       <ul className="divide-y" aria-label="Raw text files">
         {files.map((file) => (
-          <li key={file.id} className="flex items-center pr-1">
+          <li key={file.id} className="flex min-w-0 items-center pr-1">
             <button
               type="button"
               onClick={() => onSelect(file.id)}
@@ -29,7 +28,7 @@ export function RawFileList({
                 file.id === selectedId && "bg-accent",
               )}
             >
-              <span className="truncate text-sm font-medium">{file.filename}</span>
+              <span className="block truncate text-sm font-medium">{file.filename}</span>
               <span className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                 <Badge variant="outline" className="capitalize">
                   {file.kind}
@@ -42,6 +41,6 @@ export function RawFileList({
           </li>
         ))}
       </ul>
-    </ScrollArea>
+    </div>
   )
 }
