@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto"
-import { readdir } from "node:fs/promises"
+import { readdir, rm, stat } from "node:fs/promises"
 import path from "node:path"
 
 import { getDataDir, isValidId, readJsonFile, readTextFile, writeFileAtomic, writeJsonAtomic } from "./fs-utils"
@@ -63,6 +63,18 @@ export async function listSources(): Promise<SourceMeta[]> {
   return metas
     .filter((meta): meta is SourceMeta => meta !== null)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
+
+/** Removes the source folder only. Use deleteSourceWithChats to also remove the summaries built from it. */
+export async function deleteSourceFiles(id: string): Promise<boolean> {
+  if (!isValidId(id)) return false
+  const dir = sourceDir(id)
+  const existed = await stat(dir).then(
+    () => true,
+    () => false,
+  )
+  await rm(dir, { recursive: true, force: true })
+  return existed
 }
 
 /** Download-friendly name, e.g. `my-article-title.txt`. Falls back to the id. */

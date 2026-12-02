@@ -1,5 +1,7 @@
 import Link from "next/link"
 import { MessageSquare } from "lucide-react"
+
+import { DeleteSummaryButton } from "@/components/summary/delete-summary-button"
 import type { Chat } from "@/lib/store/chats"
 
 type ChatSummary = Pick<Chat, "id" | "title" | "updatedAt">
@@ -23,10 +25,10 @@ export function RecentChats({ chats }: { chats: ChatSummary[] }) {
       ) : (
         <ul className="flex flex-col divide-y rounded-md border">
           {chats.map((chat) => (
-            <li key={chat.id}>
+            <li key={chat.id} className="flex items-center gap-1 pr-1">
               <Link
                 href={`/chats/${chat.id}`}
-                className="hover:bg-muted flex items-center justify-between gap-3 px-3 py-2 text-sm"
+                className="hover:bg-muted flex min-w-0 flex-1 items-center justify-between gap-3 px-3 py-2 text-sm"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <MessageSquare className="text-muted-foreground size-4 shrink-0" aria-hidden />
@@ -36,6 +38,7 @@ export function RecentChats({ chats }: { chats: ChatSummary[] }) {
                   {new Date(chat.updatedAt).toLocaleDateString()}
                 </time>
               </Link>
+              <DeleteSummaryButton chatId={chat.id} title={chat.title} />
             </li>
           ))}
         </ul>

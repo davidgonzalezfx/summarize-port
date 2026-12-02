@@ -54,6 +54,15 @@ export function SettingsForm({ initial }: { initial: PublicSettings }) {
             onChange={(model) => update("model", model)}
             onRefresh={models.refresh}
           />
+        </CardContent>
+      </Card>
+
+      <Card className="max-w-2xl">
+        <CardHeader>
+          <CardTitle>Summary output</CardTitle>
+          <CardDescription>How long summaries are and which language they are written in.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <OutputFields draft={draft} update={update} />
         </CardContent>
       </Card>

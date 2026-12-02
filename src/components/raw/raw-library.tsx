@@ -2,6 +2,7 @@
 
 import { FileText } from "lucide-react"
 import { useEffect, useState } from "react"
+import { toast } from "sonner"
 
 import { RawFileList } from "@/components/raw/raw-file-list"
 import { RawFileViewer } from "@/components/raw/raw-file-viewer"
@@ -12,6 +13,12 @@ export function RawLibrary() {
   const [files, setFiles] = useState<RawFile[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
+
+  function removeFile(id: string) {
+    setFiles((current) => current?.filter((file) => file.id !== id) ?? null)
+    setPicked(null)
+    toast.success("Raw file deleted")
+  }
 
   useEffect(() => {
     let active = true
@@ -64,7 +71,7 @@ export function RawLibrary() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-      <RawFileList files={files} selectedId={selected.id} onSelect={setPicked} />
+      <RawFileList files={files} selectedId={selected.id} onSelect={setPicked} onDeleted={removeFile} />
       <RawFileViewer key={selected.id} file={selected} />
     </div>
   )

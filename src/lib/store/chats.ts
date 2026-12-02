@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto"
-import { readdir } from "node:fs/promises"
+import { readdir, unlink } from "node:fs/promises"
 import path from "node:path"
 
 import { getSource } from "./sources"
-import { getDataDir, isValidId, readJsonFile, writeJsonAtomic } from "./fs-utils"
+import { getDataDir, isNotFound, isValidId, readJsonFile, writeJsonAtomic } from "./fs-utils"
 import type { Chat, ChatMessage } from "./types"
 
 const chatsDir = () => path.join(getDataDir(), "chats")
@@ -79,6 +79,20 @@ export function appendMessages(chatId: string, messages: ChatMessage[]): Promise
     }
     await writeJsonAtomic(chatFile(chatId), updated)
     return updated
+  })
+}
+
+/** Returns false when the chat does not exist. Serialized with appends so a delete cannot race a write. */
+export function deleteChat(chatId: string): Promise<boolean> {
+  if (!isValidId(chatId)) return Promise.resolve(false)
+  return serializeWrites(chatId, async () => {
+    try {
+      await unlink(chatFile(chatId))
+      return true
+    } catch (error) {
+      if (isNotFound(error)) return false
+      throw error
+    }
   })
 }
 
