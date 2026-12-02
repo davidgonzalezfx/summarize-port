@@ -74,7 +74,12 @@ describe("migration from the flat settings file", () => {
       outputPricePerMTok: null,
     })
 
-    expect(await modules.settings.getSettings()).toEqual({ summaryLength: "long", language: "fr", systemPrompt: "Be brief." })
+    expect(await modules.settings.getSettings()).toEqual({
+      summaryLength: "long",
+      language: "fr",
+      systemPrompt: "Be brief.",
+      sourceCache: { enabled: true, reuseDays: 7, failureHours: 6 },
+    })
 
     const written = JSON.parse(await readFile(settingsFile(), "utf8"))
     expect(written).not.toHaveProperty("baseUrl")

@@ -112,7 +112,12 @@ describe("chats", () => {
 describe("settings", () => {
   it("returns the general defaults and saves only general fields", async () => {
     const before = await store.settings.getSettings()
-    expect(before).toEqual({ summaryLength: "medium", language: "auto", systemPrompt: expect.any(String) })
+    expect(before).toEqual({
+      summaryLength: "medium",
+      language: "auto",
+      systemPrompt: expect.any(String),
+      sourceCache: { enabled: true, reuseDays: 7, failureHours: 6 },
+    })
 
     await store.settings.saveSettings({ summaryLength: "long", language: "de" })
     const after = await store.settings.getSettings()

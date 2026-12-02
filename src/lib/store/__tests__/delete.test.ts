@@ -7,6 +7,7 @@ let dataDir: string
 let chats: typeof import("../chats")
 let sources: typeof import("../sources")
 let cascade: typeof import("../delete")
+let sourceIndex: typeof import("../source-index")
 
 beforeAll(async () => {
   dataDir = await mkdtemp(path.join(os.tmpdir(), "summarizer-delete-"))
@@ -14,6 +15,7 @@ beforeAll(async () => {
   chats = await import("../chats")
   sources = await import("../sources")
   cascade = await import("../delete")
+  sourceIndex = await import("../source-index")
 })
 
 afterAll(async () => {
@@ -63,5 +65,14 @@ describe("deleteSourceWithChats", () => {
 
   it("returns false when the source does not exist", async () => {
     expect(await cascade.deleteSourceWithChats("00000000-0000-4000-8000-000000000000")).toBe(false)
+  })
+
+  it("removes the source's cache entries so the next submit fetches again", async () => {
+    const source = await sources.createSource(sourceInput("Cached"))
+    await sourceIndex.recordSource("web:https://example.com/a", source.id)
+
+    await cascade.deleteSourceWithChats(source.id)
+
+    expect(await sourceIndex.readCacheEntry("web:https://example.com/a")).toBeUndefined()
   })
 })

@@ -10,9 +10,22 @@ const sourcesDir = () => path.join(getDataDir(), "sources")
 const sourceDir = (id: string) => path.join(sourcesDir(), id)
 
 export async function createSource(input: ExtractedSource): Promise<SourceMeta> {
-  const id = randomUUID()
-  const dir = sourceDir(id)
-  const meta: SourceMeta = {
+  return writeSource(buildMeta(randomUUID(), input), input.text)
+}
+
+/** Replaces the text and metadata of an existing source. Keeps its id and folder. */
+export async function refreshSource(existing: SourceMeta, input: ExtractedSource): Promise<SourceMeta> {
+  return writeSource(buildMeta(existing.id, input), input.text)
+}
+
+/** Refreshes the source with this id when it still exists. Otherwise creates a new one, so a deleted source is not recreated. */
+export async function saveExtractedSource(existingId: string | null, input: ExtractedSource): Promise<SourceMeta> {
+  const current = existingId ? await getSource(existingId) : null
+  return current ? refreshSource(current, input) : createSource(input)
+}
+
+function buildMeta(id: string, input: ExtractedSource): SourceMeta {
+  return {
     id,
     kind: input.kind,
     url: input.url,
@@ -22,7 +35,11 @@ export async function createSource(input: ExtractedSource): Promise<SourceMeta> 
     createdAt: new Date().toISOString(),
     charCount: input.text.length,
   }
-  await writeFileAtomic(path.join(dir, "raw.txt"), input.text)
+}
+
+async function writeSource(meta: SourceMeta, text: string): Promise<SourceMeta> {
+  const dir = sourceDir(meta.id)
+  await writeFileAtomic(path.join(dir, "raw.txt"), text)
   // meta.json is written last: a source without it is incomplete and never listed.
   await writeJsonAtomic(path.join(dir, "meta.json"), meta)
   return meta

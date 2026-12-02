@@ -39,11 +39,19 @@ export type Chat = {
   messages: ChatMessage[]
 }
 
+/** Reuse of extracted source text. `reuseDays` and `failureHours` are integers. */
+export type SourceCacheSettings = {
+  enabled: boolean
+  reuseDays: number
+  failureHours: number
+}
+
 /** Settings that apply to every profile. */
 export type Settings = {
   summaryLength: SummaryLength
   language: string
   systemPrompt: string
+  sourceCache: SourceCacheSettings
 }
 
 /** A saved OpenAI-compatible endpoint. `apiKey` is server-only; prices are per million tokens, null when unknown. */

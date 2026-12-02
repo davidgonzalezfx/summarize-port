@@ -1,7 +1,7 @@
 import type { ProfileCreateInput } from "@/lib/store/profile-schema"
 import type { PublicProfile, PublicSettings } from "@/lib/store/types"
 
-export type SettingsDraft = Pick<PublicSettings, "summaryLength" | "language" | "systemPrompt">
+export type SettingsDraft = Pick<PublicSettings, "summaryLength" | "language" | "systemPrompt" | "sourceCache">
 
 export type UpdateDraft = <K extends keyof SettingsDraft>(key: K, value: SettingsDraft[K]) => void
 
@@ -10,6 +10,7 @@ export function toDraft(settings: PublicSettings): SettingsDraft {
     summaryLength: settings.summaryLength,
     language: settings.language,
     systemPrompt: settings.systemPrompt,
+    sourceCache: settings.sourceCache,
   }
 }
 

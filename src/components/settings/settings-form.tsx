@@ -9,6 +9,7 @@ import { toDraft, type SettingsDraft, type UpdateDraft } from "@/components/sett
 import { OutputFields } from "@/components/settings/output-fields"
 import { ProfilesSection } from "@/components/settings/profiles-section"
 import { PromptCard } from "@/components/settings/prompt-card"
+import { SourceCacheCard } from "@/components/settings/source-cache-card"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import type { PublicSettings } from "@/lib/store/types"
@@ -49,6 +50,8 @@ export function SettingsForm({ initial }: { initial: PublicSettings }) {
             <OutputFields draft={draft} update={update} />
           </CardContent>
         </Card>
+
+        <SourceCacheCard draft={draft} update={update} />
 
         <PromptCard
           value={draft.systemPrompt}

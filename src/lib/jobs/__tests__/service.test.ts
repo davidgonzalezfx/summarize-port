@@ -78,7 +78,12 @@ function makeService(overrides: Parameters<typeof modules.service.createJobServi
   return modules.service.createJobService({
     concurrency: 2,
     resolveProfile: async () => profile,
-    getSettings: async () => ({ summaryLength: "medium", language: "auto", systemPrompt: "Be brief." }),
+    getSettings: async () => ({
+      summaryLength: "medium",
+      language: "auto",
+      systemPrompt: "Be brief.",
+      sourceCache: { enabled: true, reuseDays: 7, failureHours: 6 },
+    }),
     ...overrides,
   })
 }

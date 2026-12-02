@@ -7,7 +7,7 @@ import { DEFAULT_SYSTEM_PROMPT, SYSTEM_PROMPT_MAX_LENGTH } from "../prompts"
 import { getDataDir, isValidId, readTextFile, writeFileAtomic } from "./fs-utils"
 import { StoredProfileSchema, isAllowedBaseUrl } from "./profile-schema"
 import { createSerialQueue } from "./serial-queue"
-import type { Profile, Settings } from "./types"
+import type { Profile, Settings, SourceCacheSettings } from "./types"
 
 export type SettingsFile = {
   general: Settings
@@ -25,10 +25,29 @@ const backupPath = () => path.join(getDataDir(), "settings.json.bak")
 // Every read, write and migration of settings.json goes through this queue, so two first reads cannot both create "Default".
 const settingsQueue = createSerialQueue()
 
+const DEFAULT_SOURCE_CACHE: SourceCacheSettings = { enabled: true, reuseDays: 7, failureHours: 6 }
+
+const reuseDaysSchema = z.number().int().min(1).max(90)
+const failureHoursSchema = z.number().int().min(1).max(168)
+
+export const SourceCacheInputSchema = z.object({
+  enabled: z.boolean(),
+  reuseDays: reuseDaysSchema,
+  failureHours: failureHoursSchema,
+})
+
+/** Each field falls back on its own, so one bad value keeps the other saved values. */
+const StoredSourceCacheSchema = z.object({
+  enabled: z.boolean().catch(DEFAULT_SOURCE_CACHE.enabled),
+  reuseDays: reuseDaysSchema.catch(DEFAULT_SOURCE_CACHE.reuseDays),
+  failureHours: failureHoursSchema.catch(DEFAULT_SOURCE_CACHE.failureHours),
+})
+
 const GeneralSchema = z.object({
   summaryLength: z.enum(["short", "medium", "long"]).catch("medium"),
   language: z.string().trim().min(1).max(64).catch("auto"),
   systemPrompt: z.string().max(SYSTEM_PROMPT_MAX_LENGTH).catch(DEFAULT_SYSTEM_PROMPT),
+  sourceCache: StoredSourceCacheSchema.catch(DEFAULT_SOURCE_CACHE),
 })
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
