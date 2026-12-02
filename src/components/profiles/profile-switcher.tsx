@@ -52,17 +52,17 @@ export function ProfileSwitcher() {
     <div className="flex flex-col items-end gap-1">
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="outline" className="h-auto w-56 max-w-full justify-start gap-2 py-1.5 text-left">
+          <Button variant="outline" className="h-8 w-56 max-w-full justify-start gap-2 px-2.5 py-0 text-left">
             <span
               aria-hidden
               className={`size-2 shrink-0 rounded-full ${active.hasApiKey ? "bg-emerald-500" : "bg-muted-foreground"}`}
             />
-            <span className="flex min-w-0 flex-1 flex-col leading-tight">
-              <span className="truncate text-sm font-medium">{active.name}</span>
-              <span className="text-muted-foreground truncate text-xs">{active.model}</span>
+            <span className="flex min-w-0 flex-1 flex-col leading-none">
+              <span className="truncate text-xs font-medium">{active.name}</span>
+              <span className="text-muted-foreground truncate text-[11px]">{active.model}</span>
             </span>
             <span className="sr-only">{active.hasApiKey ? "Ready" : "No API key saved"}</span>
-            <ChevronDown aria-hidden className="size-4 shrink-0 opacity-60" />
+            <ChevronDown aria-hidden className="size-3.5 shrink-0 opacity-60" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-72">
