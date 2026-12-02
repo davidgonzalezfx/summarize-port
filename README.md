@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Summarize
 
-## Getting Started
+Personal, no-auth prototype that takes a URL (web page, YouTube video or tweet), extracts its text, streams a structured summary, and lets you ask follow-up questions about the source. Extracted text is stored as local `.txt` files under `data/`.
 
-First, run the development server:
+## Run
 
 ```bash
+npm install
+cp .env.example .env.local   # then set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Folder map
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `src/app/(app)/` pages inside the app shell: `/` (Summarize), `/raw`, `/settings`. `/chats/[id]` comes later.
+- `src/app/api/` route handlers: sources, summarize, chat, settings, models, raw (added by feature work).
+- `src/components/shell/` app shell (sidebar, topbar, nav).
+- `src/components/ui/` shadcn/ui components (vendored, do not hand-edit).
+- `src/lib/extract/` URL detection and content extraction (web, YouTube, Twitter/X).
+- `src/lib/store/` file-based storage for sources, chats and settings.
+- `src/lib/llm.ts` OpenAI-compatible provider factory.
+- `data/` runtime data, gitignored.
