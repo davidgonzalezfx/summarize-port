@@ -27,6 +27,10 @@ export function JobView({ job: initialJob, sourceTitle }: { job: PublicJob; sour
 
   useEffect(() => showJob(job.id), [job.id])
 
+  useEffect(() => {
+    if (view.chatId) router.replace(`/chats/${view.chatId}`)
+  }, [view.chatId, router])
+
   async function cancel() {
     setBusy(true)
     setActionError(null)
@@ -54,8 +58,8 @@ export function JobView({ job: initialJob, sourceTitle }: { job: PublicJob; sour
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 sm:px-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-0 flex-1 flex-col">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
         <h1 className="min-w-0 truncate text-lg font-semibold">{sourceTitle}</h1>
         {view.cancellable && (
           <Button variant="outline" size="sm" disabled={busy} onClick={cancel}>
@@ -64,17 +68,21 @@ export function JobView({ job: initialJob, sourceTitle }: { job: PublicJob; sour
         )}
       </header>
 
-      <SummaryStepper state={view.stepper} chatId={view.chatId} retrying={busy} onRetry={retry} />
-      {actionError && (
-        <p role="alert" className="text-destructive text-sm">
-          {actionError}
-        </p>
-      )}
+      <div className="flex flex-col gap-4 px-4 pt-4 sm:px-6">
+        <SummaryStepper state={view.stepper} chatId={view.chatId} retrying={busy} onRetry={retry} />
+        {actionError && (
+          <p role="alert" className="text-destructive text-sm">
+            {actionError}
+          </p>
+        )}
+      </div>
 
       {view.live && (
-        <section aria-label="Summary text" className="rounded-md border p-4">
-          <MarkdownMessage content={text} />
-          <span aria-hidden className="bg-foreground ml-0.5 inline-block h-4 w-1.5 align-middle motion-safe:animate-pulse" />
+        <section aria-label="Summary text" aria-live="off" className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+          <div className="text-sm">
+            <MarkdownMessage content={text} />
+            <span aria-hidden className="bg-foreground ml-0.5 inline-block h-4 w-1.5 align-middle motion-safe:animate-pulse" />
+          </div>
         </section>
       )}
     </div>
