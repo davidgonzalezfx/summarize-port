@@ -2,13 +2,13 @@ import { randomUUID } from "node:crypto"
 import { streamText } from "ai"
 import { z } from "zod"
 import { createLlm } from "@/lib/llm"
-import { buildSummaryUserPrompt } from "@/lib/prompts"
 import { createChat } from "@/lib/store/chats"
 import { getSettings } from "@/lib/store/settings"
 import { getSource, getSourceText } from "@/lib/store/sources"
 import { SUMMARY_REQUEST, newMessage } from "@/app/api/_lib/chat"
 import { jsonError, readJsonBody } from "@/app/api/_lib/http"
 import { persistedTextResponse } from "@/app/api/_lib/stream"
+import { buildSummaryRequest } from "./summary-request"
 
 const bodySchema = z.object({
   sourceId: z.string().min(1).max(200),
@@ -29,21 +29,14 @@ export async function POST(req: Request): Promise<Response> {
   ])
   if (!source || text === null) return jsonError(404, "Source not found.")
 
-  const settings = model ? { ...storedSettings, model } : storedSettings
-  const title = source.title ?? new URL(source.canonicalUrl).hostname
+  const { settings, title, system, prompt } = buildSummaryRequest({ source, text, storedSettings, model })
   // The chat is written only when the summary completes; the id is known now so the header can carry it.
   const chatId = randomUUID()
 
   const result = streamText({
     model: createLlm(settings),
-    system: settings.systemPrompt,
-    prompt: buildSummaryUserPrompt({
-      text,
-      title: source.title,
-      url: source.canonicalUrl,
-      length: settings.summaryLength,
-      language: settings.language,
-    }),
+    system,
+    prompt,
     abortSignal: req.signal,
     onError: ({ error }) => console.error("Summary generation failed:", error),
   })

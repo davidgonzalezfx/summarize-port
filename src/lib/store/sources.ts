@@ -2,22 +2,14 @@ import { randomUUID } from "node:crypto"
 import { readdir, rm, stat } from "node:fs/promises"
 import path from "node:path"
 
+import type { ExtractedSource } from "../extract/types"
 import { getDataDir, isValidId, readJsonFile, readTextFile, writeFileAtomic, writeJsonAtomic } from "./fs-utils"
-import type { SourceKind, SourceMeta } from "./types"
-
-export type CreateSourceInput = {
-  kind: SourceKind
-  url: string
-  canonicalUrl: string
-  title: string | null
-  author: string | null
-  text: string
-}
+import type { SourceMeta } from "./types"
 
 const sourcesDir = () => path.join(getDataDir(), "sources")
 const sourceDir = (id: string) => path.join(sourcesDir(), id)
 
-export async function createSource(input: CreateSourceInput): Promise<SourceMeta> {
+export async function createSource(input: ExtractedSource): Promise<SourceMeta> {
   const id = randomUUID()
   const dir = sourceDir(id)
   const meta: SourceMeta = {
@@ -88,5 +80,3 @@ export function sourceFilename(meta: SourceMeta): string {
     .replace(/-+$/, "")
   return `${slug || meta.id}.txt`
 }
-
-export type { SourceMeta } from "./types"

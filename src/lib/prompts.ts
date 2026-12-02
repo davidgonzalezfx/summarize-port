@@ -6,6 +6,8 @@ export const SUMMARY_WORD_TARGETS: Record<SummaryLength, number> = {
   long: 600,
 };
 
+export const SYSTEM_PROMPT_MAX_LENGTH = 8000;
+
 export const DEFAULT_SYSTEM_PROMPT = [
   "You are a precise summarization engine.",
   "Follow the user instructions exactly.",

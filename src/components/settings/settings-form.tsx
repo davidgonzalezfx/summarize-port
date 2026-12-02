@@ -4,12 +4,12 @@ import { Save } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
 
+import { saveSettingsRequest } from "@/components/common/api"
 import { ConnectionFields } from "@/components/settings/connection-fields"
 import { toDraft, type SettingsDraft, type UpdateDraft } from "@/components/settings/draft"
 import { ModelField } from "@/components/settings/model-field"
 import { OutputFields } from "@/components/settings/output-fields"
 import { PromptCard } from "@/components/settings/prompt-card"
-import { saveSettings } from "@/components/settings/client"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { useModelList } from "@/components/summary/use-model-list"
@@ -27,7 +27,7 @@ export function SettingsForm({ initial }: { initial: PublicSettings }) {
     event.preventDefault()
     setSaving(true)
     try {
-      const next = await saveSettings(draft)
+      const next = await saveSettingsRequest(draft)
       setSaved(next)
       setDraft(toDraft(next))
       toast.success("Settings saved")

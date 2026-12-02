@@ -1,45 +1,18 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { postJson, readErrorMessage } from "@/components/summary/api"
+import { useEffect, useRef } from "react"
+import { FollowUpForm } from "@/components/summary/follow-up-form"
 import { MarkdownMessage } from "@/components/summary/markdown-message"
-import { readTextStream } from "@/components/summary/read-text-stream"
+import { useChatThread } from "@/components/summary/use-chat-thread"
+import type { HistoryMessage } from "@/lib/store/types"
 
-export type ThreadMessage = { role: "user" | "assistant"; content: string }
-
-export function ChatThread({ chatId, initialMessages }: { chatId: string; initialMessages: ThreadMessage[] }) {
-  const [messages, setMessages] = useState<ThreadMessage[]>(initialMessages)
-  const [draft, setDraft] = useState("")
-  const [pending, setPending] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
+export function ChatThread({ chatId, initialMessages }: { chatId: string; initialMessages: HistoryMessage[] }) {
+  const { messages, draft, setDraft, pending, error, send } = useChatThread(chatId, initialMessages)
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" })
   }, [messages, pending])
-
-  const send = async () => {
-    const message = draft.trim()
-    if (!message || pending !== null) return
-    setDraft("")
-    setError(null)
-    setPending("")
-    setMessages((previous) => [...previous, { role: "user", content: message }])
-    try {
-      const response = await postJson("/api/chat", { chatId, message })
-      if (!response.ok) throw new Error(await readErrorMessage(response, "The question could not be answered."))
-      const answer = await readTextStream(response, setPending)
-      setMessages((previous) => [...previous, { role: "assistant", content: answer }])
-    } catch (caught) {
-      setMessages((previous) => previous.slice(0, -1))
-      setDraft(message)
-      setError(caught instanceof Error ? caught.message : "Something went wrong. Try again.")
-    } finally {
-      setPending(null)
-    }
-  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -65,42 +38,13 @@ export function ChatThread({ chatId, initialMessages }: { chatId: string; initia
         <div ref={endRef} />
       </div>
 
-      <form
-        className="bg-background flex flex-col gap-2 border-t p-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          void send()
-        }}
-      >
-        {error && (
-          <p role="alert" className="text-destructive text-sm">
-            {error}
-          </p>
-        )}
-        <div className="flex gap-2">
-          <label htmlFor="follow-up" className="sr-only">
-            Ask a follow-up question
-          </label>
-          <Textarea
-            id="follow-up"
-            rows={2}
-            placeholder="Ask a follow-up question about this source"
-            value={draft}
-            disabled={pending !== null}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.nativeEvent.isComposing) return
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault()
-                void send()
-              }
-            }}
-          />
-          <Button type="submit" disabled={pending !== null || draft.trim() === ""} className="self-end">
-            Send
-          </Button>
-        </div>
-      </form>
+      <FollowUpForm
+        draft={draft}
+        pending={pending}
+        error={error}
+        onDraftChange={setDraft}
+        onSend={() => void send()}
+      />
     </div>
   )
 }

@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 
-import { fetchSettings } from "@/components/settings/client"
+import { fetchSettings } from "@/components/common/api"
 import { SettingsForm } from "@/components/settings/settings-form"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useFetchOnMount } from "@/hooks/use-fetch-on-mount"
 import type { PublicSettings } from "@/lib/store/types"
 
 type LoadState = { status: "loading" } | { status: "ready"; settings: PublicSettings } | { status: "error" }
@@ -12,20 +13,10 @@ type LoadState = { status: "loading" } | { status: "ready"; settings: PublicSett
 export default function SettingsPage() {
   const [state, setState] = useState<LoadState>({ status: "loading" })
 
-  useEffect(() => {
-    let active = true
-    fetchSettings().then(
-      (settings) => {
-        if (active) setState({ status: "ready", settings })
-      },
-      () => {
-        if (active) setState({ status: "error" })
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [])
+  useFetchOnMount(fetchSettings, {
+    onSuccess: (settings) => setState({ status: "ready", settings }),
+    onError: () => setState({ status: "error" }),
+  })
 
   return (
     <div className="flex flex-col gap-6 px-4 py-6 sm:px-6">

@@ -1,12 +1,16 @@
 import path from "node:path"
 import { z } from "zod"
 
-import { DEFAULT_SYSTEM_PROMPT } from "../prompts"
+import { DEFAULT_SYSTEM_PROMPT, SYSTEM_PROMPT_MAX_LENGTH } from "../prompts"
 
 import { getDataDir, readJsonFile, writeJsonAtomic } from "./fs-utils"
 import type { PublicSettings, Settings } from "./types"
 
 const MASK_CHARACTERS = ["…", "•"]
+const MASK_FULL = "••••••••"
+const MASK_MIN_KEY_LENGTH = 12
+const MASK_SUFFIX_LENGTH = 4
+const OPENAI_STYLE_PREFIX = "sk-"
 
 const isLoopbackHost = (host: string): boolean =>
   host === "localhost" || host === "[::1]" || /^127\.\d+\.\d+\.\d+$/.test(host)
@@ -64,7 +68,7 @@ const SettingsFieldsSchema = z
     model: z.string().trim().max(200),
     summaryLength: z.enum(["short", "medium", "long"]),
     language: z.string().trim().min(1).max(64),
-    systemPrompt: z.string().max(8000),
+    systemPrompt: z.string().max(SYSTEM_PROMPT_MAX_LENGTH),
   })
   .partial()
 
@@ -101,7 +105,7 @@ export async function getSettings(): Promise<Settings> {
  * The UI sends the masked key back unchanged, so any value containing a mask character keeps the stored key.
  * A full key without mask characters replaces it.
  */
-export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
+export async function saveSettings(patch: unknown): Promise<Settings> {
   const parsed = SettingsPatchSchema.parse(patch)
   const changes: Partial<Settings> = { ...parsed }
   if (changes.apiKey !== undefined && MASK_CHARACTERS.some((mask) => changes.apiKey?.includes(mask))) {
@@ -114,9 +118,9 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 /** Shows enough of a key to recognise it, never the whole key. */
 export function maskApiKey(key: string): string {
   if (key.length === 0) return ""
-  if (key.length <= 12) return "••••••••"
-  const prefix = key.startsWith("sk-") ? "sk-" : ""
-  return `${prefix}…${key.slice(-4)}`
+  if (key.length <= MASK_MIN_KEY_LENGTH) return MASK_FULL
+  const prefix = key.startsWith(OPENAI_STYLE_PREFIX) ? OPENAI_STYLE_PREFIX : ""
+  return `${prefix}…${key.slice(-MASK_SUFFIX_LENGTH)}`
 }
 
 export function toPublicSettings(settings: Settings): PublicSettings {

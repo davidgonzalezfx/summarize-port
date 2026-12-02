@@ -21,6 +21,7 @@ type Tweet = z.infer<typeof baseTweet>;
 type MediaLike = z.infer<typeof media>;
 
 const NOT_FOUND = "This tweet could not be found. It may have been deleted or made private.";
+const UNEXPECTED_RESPONSE = "The tweet service returned an unexpected response.";
 
 function mediaUrls(media: MediaLike): string[] {
   if (!media) return [];
@@ -53,12 +54,12 @@ export function mapFxTwitterResponse(
 ): ExtractedSource {
   const parsed = statusResponse.safeParse(data);
   if (!parsed.success) {
-    throw new ExtractionError("The tweet service returned an unexpected response.");
+    throw new ExtractionError(UNEXPECTED_RESPONSE);
   }
   const status = parsed.data.status;
   if (status === null || parsed.data.code === 404) throw new ExtractionError(NOT_FOUND);
   if (status === undefined) {
-    throw new ExtractionError("The tweet service returned an unexpected response.");
+    throw new ExtractionError(UNEXPECTED_RESPONSE);
   }
 
   const handle = status.author.screen_name;
@@ -102,7 +103,7 @@ export async function extractTwitter(
   try {
     data = JSON.parse(body);
   } catch {
-    throw new ExtractionError("The tweet service returned an unexpected response.");
+    throw new ExtractionError(UNEXPECTED_RESPONSE);
   }
   return mapFxTwitterResponse(data, { handle, tweetId }, inputUrl);
 }

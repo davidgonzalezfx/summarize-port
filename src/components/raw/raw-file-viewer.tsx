@@ -1,35 +1,31 @@
 "use client"
 
 import { Copy, Download } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 
+import { fetchRawText } from "@/components/common/api"
 import { DeleteRawButton } from "@/components/raw/delete-raw-button"
-import type { RawFile } from "@/components/raw/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useFetchOnMount } from "@/hooks/use-fetch-on-mount"
+import type { RawFileSummary } from "@/lib/store/types"
 
 type TextState = { status: "loading" } | { status: "ready"; text: string } | { status: "error" }
 
-export function RawFileViewer({ file, onDeleted }: { file: RawFile; onDeleted: (id: string) => void }) {
+export function RawFileViewer({ file, onDeleted }: { file: RawFileSummary; onDeleted: (id: string) => void }) {
   const [textState, setTextState] = useState<TextState>({ status: "loading" })
 
-  useEffect(() => {
-    let active = true
-    fetch(`/api/raw/${file.id}`, { cache: "no-store" })
-      .then((res) => (res.ok ? res.text() : Promise.reject(new Error(String(res.status)))))
-      .then((text) => {
-        if (active) setTextState({ status: "ready", text })
-      })
-      .catch(() => {
-        if (active) setTextState({ status: "error" })
-      })
-    return () => {
-      active = false
-    }
-  }, [file.id])
+  useFetchOnMount(
+    () => fetchRawText(file.id),
+    {
+      onSuccess: (text) => setTextState({ status: "ready", text }),
+      onError: () => setTextState({ status: "error" }),
+    },
+    [file.id],
+  )
 
   async function copyText() {
     if (textState.status !== "ready") return

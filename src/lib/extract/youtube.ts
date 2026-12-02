@@ -117,6 +117,8 @@ export async function extractYoutube(inputUrl: string, videoId: string): Promise
   const playerResponse = readJsonObjectAfter(html, "ytInitialPlayerResponse = ");
   const config = extractInnertubeConfig(html);
   const apiKey = extractInnertubeApiKey(html);
+  // Fallback order: transcript endpoint, then watch-page caption tracks, then ANDROID player caption tracks.
+  // Each step is only tried when the previous one returned nothing.
   const text =
     (config ? await fetchTranscriptFromEndpoint(config, watchUrl) : null) ??
     (await fetchTranscriptFromCaptionTracks(playerResponse)) ??

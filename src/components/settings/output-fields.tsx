@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import type { SettingsDraft, UpdateDraft } from "@/components/settings/draft"
+import { SUMMARY_WORD_TARGETS } from "@/lib/prompts"
 
 export function OutputFields({ draft, update }: { draft: SettingsDraft; update: UpdateDraft }) {
   return (
@@ -17,9 +18,9 @@ export function OutputFields({ draft, update }: { draft: SettingsDraft; update: 
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="short">Short (about 150 words)</SelectItem>
-            <SelectItem value="medium">Medium (about 300 words)</SelectItem>
-            <SelectItem value="long">Long (about 600 words)</SelectItem>
+            <SelectItem value="short">{`Short (about ${SUMMARY_WORD_TARGETS.short} words)`}</SelectItem>
+            <SelectItem value="medium">{`Medium (about ${SUMMARY_WORD_TARGETS.medium} words)`}</SelectItem>
+            <SelectItem value="long">{`Long (about ${SUMMARY_WORD_TARGETS.long} words)`}</SelectItem>
           </SelectContent>
         </Select>
       </div>

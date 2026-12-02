@@ -1,10 +1,8 @@
 import { randomUUID } from "node:crypto"
-import type { ChatMessage } from "@/lib/store/chats"
+import type { ChatMessage, HistoryMessage } from "@/lib/store/types"
 
 export const HISTORY_LIMIT = 20
 export const SUMMARY_REQUEST = "Summarize this source"
-
-export type HistoryMessage = { role: "user" | "assistant"; content: string }
 
 export function newMessage(role: ChatMessage["role"], content: string): ChatMessage {
   return { id: randomUUID(), role, content, createdAt: new Date().toISOString() }

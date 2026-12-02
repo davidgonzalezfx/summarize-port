@@ -1,42 +1,12 @@
 "use client"
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { AppSidebar } from "@/components/shell/app-sidebar"
 import { Topbar } from "@/components/shell/topbar"
-import { NAV } from "@/components/shell/nav"
-
-const isTyping = (el: EventTarget | null) =>
-  el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName))
-
-const isInPopup = (el: EventTarget | null) =>
-  el instanceof Element &&
-  el.closest('[role="listbox"], [role="menu"], [role="combobox"], [data-slot="select-content"]') !== null
+import { useGoShortcuts } from "@/hooks/use-go-shortcuts"
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const router = useRouter()
-
-  useEffect(() => {
-    let gPressedAt = 0
-    const onKey = (e: KeyboardEvent) => {
-      if (isTyping(e.target) || isInPopup(e.target) || e.metaKey || e.ctrlKey || e.altKey) return
-      if (e.key === "g") {
-        gPressedAt = Date.now()
-        return
-      }
-      if (Date.now() - gPressedAt < 800) {
-        const item = NAV.find((n) => n.key === e.key)
-        if (item) {
-          e.preventDefault()
-          router.push(item.href)
-        }
-        gPressedAt = 0
-      }
-    }
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [router])
+  useGoShortcuts()
 
   return (
     <SidebarProvider className="h-svh overflow-hidden">

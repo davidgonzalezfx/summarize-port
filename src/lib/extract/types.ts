@@ -1,4 +1,4 @@
-export type SourceKind = "web" | "youtube" | "twitter";
+import type { SourceKind } from "../store/types";
 
 export type ExtractedSource = {
   kind: SourceKind;

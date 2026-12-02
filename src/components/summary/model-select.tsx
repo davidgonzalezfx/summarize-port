@@ -4,7 +4,8 @@ import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { modelOptions, useModelList } from "@/components/summary/use-model-list"
+import { modelOptions } from "@/components/summary/model-options"
+import { useModelList } from "@/components/summary/use-model-list"
 
 export function ModelSelect({ value, onValueChange }: { value: string; onValueChange: (model: string) => void }) {
   const { state, refresh } = useModelList()

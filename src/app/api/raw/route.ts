@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server"
 
+import { jsonError } from "@/app/api/_lib/http"
 import { listSources, sourceFilename } from "@/lib/store/sources"
+import type { RawFileSummary } from "@/lib/store/types"
 
 export async function GET() {
   try {
     const sources = await listSources()
     return NextResponse.json(
-      sources.map((source) => ({
+      sources.map((source): RawFileSummary => ({
         id: source.id,
         title: source.title,
         kind: source.kind,
@@ -17,6 +19,6 @@ export async function GET() {
       })),
     )
   } catch {
-    return NextResponse.json({ ok: false, error: "Could not list raw files" }, { status: 500 })
+    return jsonError(500, "Could not list raw files")
   }
 }

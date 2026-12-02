@@ -1,7 +1,7 @@
 "use client"
 
 import { ConfirmDeleteButton } from "@/components/common/confirm-delete-button"
-import { deleteResource } from "@/components/common/api-delete"
+import { deleteResource } from "@/components/common/api"
 
 export function DeleteRawButton({ id, filename, onDeleted }: { id: string; filename: string; onDeleted: () => void }) {
   async function onConfirm() {

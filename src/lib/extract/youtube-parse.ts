@@ -127,20 +127,12 @@ export function parseTranscriptResponse(data: unknown): string | null {
   return lines.length > 0 ? lines.join("\n") : null;
 }
 
-function trackLabel(track: Json): string {
-  const name = track.name;
-  if (!isRecord(name)) return "";
-  if (typeof name.simpleText === "string") return name.simpleText;
-  if (!Array.isArray(name.runs)) return "";
-  return name.runs.map((run) => (isRecord(run) && typeof run.text === "string" ? run.text : "")).join("");
-}
-
 /** Caption tracks from a player response, manual tracks first, English first within each group. */
 export function rankCaptionTracks(playerResponse: unknown): CaptionTrack[] {
   const raw = dig(playerResponse, ["captions", "playerCaptionsTracklistRenderer", "captionTracks"]);
   if (!Array.isArray(raw)) return [];
 
-  const tracks: (CaptionTrack & { label: string })[] = [];
+  const tracks: CaptionTrack[] = [];
   for (const entry of raw) {
     if (!isRecord(entry) || typeof entry.baseUrl !== "string") continue;
     const languageCode = typeof entry.languageCode === "string" ? entry.languageCode.toLowerCase() : "";
@@ -149,19 +141,16 @@ export function rankCaptionTracks(playerResponse: unknown): CaptionTrack[] {
       baseUrl: entry.baseUrl,
       languageCode,
       automatic: kind === "asr",
-      label: trackLabel(entry),
     });
   }
 
   const isEnglish = (track: CaptionTrack) =>
     track.languageCode === "en" || track.languageCode.startsWith("en-");
-  return tracks
-    .toSorted((left, right) => {
-      const automatic = Number(left.automatic) - Number(right.automatic);
-      if (automatic !== 0) return automatic;
-      return Number(!isEnglish(left)) - Number(!isEnglish(right));
-    })
-    .map(({ baseUrl, languageCode, automatic }) => ({ baseUrl, languageCode, automatic }));
+  return tracks.toSorted((left, right) => {
+    const automatic = Number(left.automatic) - Number(right.automatic);
+    if (automatic !== 0) return automatic;
+    return Number(!isEnglish(left)) - Number(!isEnglish(right));
+  });
 }
 
 /** Parses timedtext XML (`<text>` or srv3 `<p>` elements). Timing attributes are dropped. */

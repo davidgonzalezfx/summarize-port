@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation"
 
 import { ConfirmDeleteButton } from "@/components/common/confirm-delete-button"
-import { deleteResource } from "@/components/common/api-delete"
+import { deleteResource } from "@/components/common/api"
 
 /** Deletes one summary. The raw source it came from is kept. */
 export function DeleteSummaryButton({ chatId, title, redirectTo }: { chatId: string; title: string; redirectTo?: string }) {

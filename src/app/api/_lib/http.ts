@@ -1,3 +1,5 @@
+import { readBytesCapped } from "../../../lib/read-bytes"
+
 export const MAX_JSON_BODY_BYTES = 64 * 1024
 
 export function jsonError(status: number, error: string): Response {
@@ -21,26 +23,8 @@ export async function readJsonBody(request: Request, maxBytes: number = MAX_JSON
   const declared = Number(request.headers.get("content-length"))
   if (Number.isFinite(declared) && declared > maxBytes) return tooLarge
 
-  const chunks: Uint8Array[] = []
-  let total = 0
-  const reader = request.body?.getReader()
-  while (reader) {
-    const { done, value } = await reader.read()
-    if (done) break
-    total += value.byteLength
-    if (total > maxBytes) {
-      await reader.cancel()
-      return tooLarge
-    }
-    chunks.push(value)
-  }
-
-  const bytes = new Uint8Array(total)
-  let offset = 0
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset)
-    offset += chunk.byteLength
-  }
+  const bytes = await readBytesCapped(request.body, maxBytes)
+  if (!bytes) return tooLarge
   try {
     return { ok: true, data: JSON.parse(new TextDecoder().decode(bytes)) }
   } catch {

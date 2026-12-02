@@ -1,16 +1,18 @@
 "use client"
 
 import { FileText } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { toast } from "sonner"
 
+import { fetchRawFiles } from "@/components/common/api"
 import { RawFileList } from "@/components/raw/raw-file-list"
 import { RawFileViewer } from "@/components/raw/raw-file-viewer"
-import type { RawFile } from "@/components/raw/types"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useFetchOnMount } from "@/hooks/use-fetch-on-mount"
+import type { RawFileSummary } from "@/lib/store/types"
 
 export function RawLibrary() {
-  const [files, setFiles] = useState<RawFile[] | null>(null)
+  const [files, setFiles] = useState<RawFileSummary[] | null>(null)
   const [loadError, setLoadError] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
 
@@ -20,20 +22,7 @@ export function RawLibrary() {
     toast.success("Raw file deleted")
   }
 
-  useEffect(() => {
-    let active = true
-    fetch("/api/raw", { cache: "no-store" })
-      .then((res) => (res.ok ? (res.json() as Promise<RawFile[]>) : Promise.reject(new Error(String(res.status)))))
-      .then((data) => {
-        if (active) setFiles(data)
-      })
-      .catch(() => {
-        if (active) setLoadError(true)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  useFetchOnMount(fetchRawFiles, { onSuccess: setFiles, onError: () => setLoadError(true) })
 
   if (loadError) {
     return (

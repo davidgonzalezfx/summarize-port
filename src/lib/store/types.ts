@@ -20,6 +20,14 @@ export type ChatMessage = {
   createdAt: string
 }
 
+/** A chat turn as the model and the thread UI see it. */
+export type HistoryMessage = Pick<ChatMessage, "role" | "content">
+
+/** One item of GET /api/raw. */
+export type RawFileSummary = Pick<SourceMeta, "id" | "title" | "kind" | "url" | "createdAt" | "charCount"> & {
+  filename: string
+}
+
 export type Chat = {
   id: string
   sourceId: string

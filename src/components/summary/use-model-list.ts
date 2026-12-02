@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react"
-import { fetchModels, type ModelListResult } from "@/components/summary/api"
+import { useCallback, useState } from "react"
+import { fetchModels, type ModelListResult } from "@/components/common/api"
+import { useFetchOnMount } from "@/hooks/use-fetch-on-mount"
 
 export type ModelListState =
   | { status: "loading"; models: string[] }
@@ -10,15 +11,7 @@ export type ModelListState =
 export function useModelList(): { state: ModelListState; refresh: () => void } {
   const [state, setState] = useState<ModelListState>({ status: "loading", models: [] })
 
-  useEffect(() => {
-    let active = true
-    void fetchModels().then((result) => {
-      if (active) setState(toState(result))
-    })
-    return () => {
-      active = false
-    }
-  }, [])
+  useFetchOnMount(fetchModels, { onSuccess: (result) => setState(toState(result)) })
 
   const refresh = useCallback(() => {
     setState((previous) => ({ status: "loading", models: previous.status === "error" ? [] : previous.models }))
@@ -26,12 +19,6 @@ export function useModelList(): { state: ModelListState; refresh: () => void } {
   }, [])
 
   return { state, refresh }
-}
-
-/** Keeps the current value selectable even when the endpoint's list does not contain it. */
-export function modelOptions(value: string, models: string[]): string[] {
-  if (value === "" || models.includes(value)) return models
-  return [value, ...models]
 }
 
 function toState(result: ModelListResult): ModelListState {

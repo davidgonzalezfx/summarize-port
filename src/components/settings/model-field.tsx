@@ -2,7 +2,8 @@ import { RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { modelOptions, type ModelListState } from "@/components/summary/use-model-list"
+import { modelOptions } from "@/components/summary/model-options"
+import type { ModelListState } from "@/components/summary/use-model-list"
 
 export function ModelField({
   value,

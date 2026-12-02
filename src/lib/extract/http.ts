@@ -1,12 +1,13 @@
 import type { LookupAddress } from "node:dns";
 import { lookup } from "node:dns/promises";
 import { assertAllowedUrl, BLOCKED_ADDRESS_MESSAGE, isBlockedAddress } from "./address";
+import { readBytesCapped } from "../read-bytes";
 import { ExtractionError } from "./errors";
 
 export const BROWSER_USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36";
 
-export type CappedResponse = { response: Response; body: string; finalUrl: string };
+type CappedResponse = { response: Response; body: string; finalUrl: string };
 
 const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
@@ -32,28 +33,8 @@ function tooLarge(): ExtractionError {
 async function readCapped(response: Response, maxBytes: number): Promise<string> {
   const declared = Number(response.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) throw tooLarge();
-  if (!response.body) return "";
-
-  const reader = response.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel();
-      throw tooLarge();
-    }
-    chunks.push(value);
-  }
-
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
+  const bytes = await readBytesCapped(response.body, maxBytes);
+  if (!bytes) throw tooLarge();
   return new TextDecoder().decode(bytes);
 }
 

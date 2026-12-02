@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { z } from "zod"
-import { postJson, readErrorMessage } from "@/components/summary/api"
+import { postJson, readErrorMessage } from "@/components/common/api"
 import { readTextStream } from "@/components/summary/read-text-stream"
 
 export type SummarizePhase = "idle" | "extracting" | "summarizing"

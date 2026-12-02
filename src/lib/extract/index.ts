@@ -6,9 +6,6 @@ import type { ExtractedSource } from "./types";
 import { extractWeb } from "./web";
 import { extractYoutube } from "./youtube";
 
-export type { ExtractedSource, SourceKind } from "./types";
-export { ExtractionError } from "./errors";
-
 function parseSourceUrl(rawUrl: string): URL {
   let url: URL;
   try {

@@ -1,13 +1,13 @@
 import { Badge } from "@/components/ui/badge"
-import type { RawFile } from "@/components/raw/types"
 import { cn } from "@/lib/utils"
+import type { RawFileSummary } from "@/lib/store/types"
 
 export function RawFileList({
   files,
   selectedId,
   onSelect,
 }: {
-  files: RawFile[]
+  files: RawFileSummary[]
   selectedId: string
   onSelect: (id: string) => void
 }) {
