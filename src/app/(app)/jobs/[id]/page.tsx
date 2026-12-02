@@ -11,5 +11,6 @@ export default async function JobPage({ params }: { params: Promise<{ id: string
   const result = await getJobService().get(id)
   if (!result.ok) notFound()
   const source = await getSource(result.value.sourceId)
-  return <JobView key={id} job={result.value} sourceTitle={source?.title ?? "Untitled source"} />
+  const sourceTitle = source ? (source.title ?? new URL(source.canonicalUrl).hostname) : "Untitled source"
+  return <JobView key={id} job={result.value} sourceTitle={sourceTitle} />
 }

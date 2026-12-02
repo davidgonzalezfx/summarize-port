@@ -8,6 +8,7 @@ import { useJobList } from "@/components/jobs/job-list-provider"
 import { toJobPageState } from "@/components/jobs/job-page-state"
 import { notifyJobsChanged } from "@/components/jobs/jobs-changed"
 import { showJob } from "@/components/jobs/shown-jobs"
+import { visibleStreamText } from "@/components/jobs/stream-text"
 import { SummaryStepper } from "@/components/jobs/summary-stepper"
 import { useJobText } from "@/components/jobs/use-job-text"
 import { MarkdownMessage } from "@/components/summary/markdown-message"
@@ -23,7 +24,7 @@ export function JobView({ job: initialJob, sourceTitle }: { job: PublicJob; sour
 
   const job = override ?? list.finished[initialJob.id] ?? list.jobs.find((item) => item.id === initialJob.id) ?? initialJob
   const view = toJobPageState(job)
-  const text = useJobText(job.id, view.live)
+  const text = visibleStreamText(useJobText(job.id, view.live), sourceTitle)
 
   useEffect(() => showJob(job.id), [job.id])
 
