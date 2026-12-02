@@ -1,5 +1,7 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ExternalLink } from "lucide-react"
+import { ArrowLeft, ExternalLink } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { ProfileSwitcher } from "@/components/profiles/profile-switcher"
 import { ChatThread } from "@/components/summary/chat-thread"
 import { CostBadge } from "@/components/summary/cost-badge"
@@ -27,7 +29,14 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
-        <h1 className="min-w-0 truncate text-lg font-semibold">{chat.title}</h1>
+        <div className="flex min-w-0 items-center gap-2">
+          <Button asChild variant="ghost" size="icon" className="shrink-0">
+            <Link href="/" aria-label="Back to Summarize">
+              <ArrowLeft aria-hidden />
+            </Link>
+          </Button>
+          <h1 className="min-w-0 truncate text-lg font-semibold">{chat.title}</h1>
+        </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <CostBadge totals={summarizeUsage(chat.messages)} profileNames={profileNames} />
           <ProfileSwitcher />
