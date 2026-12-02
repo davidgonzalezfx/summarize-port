@@ -16,7 +16,7 @@ export function ChatThread({ chatId, initialMessages }: { chatId: string; initia
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6 sm:px-6">
+      <div aria-busy={pending !== null} className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6 sm:px-6">
         {messages.map((message, index) =>
           message.role === "user" ? (
             <p key={index} className="bg-muted ml-auto max-w-[85%] rounded-lg px-4 py-2 text-sm whitespace-pre-wrap">
@@ -27,12 +27,15 @@ export function ChatThread({ chatId, initialMessages }: { chatId: string; initia
           ),
         )}
         {pending !== null && (
-          <div aria-live="polite" className="text-sm">
-            {pending === "" ? (
-              <span className="text-muted-foreground">Thinking…</span>
-            ) : (
-              <MarkdownMessage content={pending} />
-            )}
+          <div className="text-sm">
+            <p
+              role="status"
+              aria-live="polite"
+              className={pending === "" ? "text-muted-foreground" : "sr-only"}
+            >
+              {pending === "" ? "Thinking…" : "Answering…"}
+            </p>
+            {pending !== "" && <MarkdownMessage content={pending} />}
           </div>
         )}
         <div ref={endRef} />

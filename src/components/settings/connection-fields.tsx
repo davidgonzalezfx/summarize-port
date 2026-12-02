@@ -1,14 +1,14 @@
 import { Input } from "@/components/ui/input"
-import type { SettingsDraft, UpdateDraft } from "@/components/settings/draft"
+import type { ProfileDraft, UpdateProfileDraft } from "@/components/settings/draft"
 
 export function ConnectionFields({
   draft,
   hasApiKey,
   update,
 }: {
-  draft: SettingsDraft
+  draft: Pick<ProfileDraft, "baseUrl" | "apiKey">
   hasApiKey: boolean
-  update: UpdateDraft
+  update: UpdateProfileDraft
 }) {
   return (
     <>

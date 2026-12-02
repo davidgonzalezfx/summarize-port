@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react"
-import { fetchModels, type ModelListResult } from "@/components/common/api"
+
+import { fetchProfileModels, type ModelListResult } from "@/components/common/api"
 import { useFetchOnMount } from "@/hooks/use-fetch-on-mount"
 
 export type ModelListState =
@@ -7,16 +8,20 @@ export type ModelListState =
   | { status: "ready"; models: string[] }
   | { status: "error"; error: string }
 
-/** Loads model ids once on mount. `refresh` keeps the previous list visible while it reloads. */
-export function useModelList(): { state: ModelListState; refresh: () => void } {
+/** Model ids for one saved profile, loaded on mount. `refresh` keeps the previous list visible while it reloads. */
+export function useProfileModels(profileId: string): { state: ModelListState; refresh: () => void } {
   const [state, setState] = useState<ModelListState>({ status: "loading", models: [] })
 
-  useFetchOnMount(fetchModels, { onSuccess: (result) => setState(toState(result)) })
+  useFetchOnMount(
+    () => fetchProfileModels(profileId),
+    { onSuccess: (result) => setState(toState(result)) },
+    [profileId],
+  )
 
   const refresh = useCallback(() => {
     setState((previous) => ({ status: "loading", models: previous.status === "error" ? [] : previous.models }))
-    void fetchModels().then((result) => setState(toState(result)))
-  }, [])
+    void fetchProfileModels(profileId).then((result) => setState(toState(result)))
+  }, [profileId])
 
   return { state, refresh }
 }

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { MessageSquare } from "lucide-react"
 
+import { JobRows } from "@/components/jobs/job-rows"
 import { DeleteSummaryButton } from "@/components/summary/delete-summary-button"
 import type { Chat } from "@/lib/store/chats"
 
@@ -12,6 +13,7 @@ export function RecentChats({ chats }: { chats: ChatSummary[] }) {
       <h2 id="recent-chats-heading" className="text-sm font-medium">
         Recent summaries
       </h2>
+      <JobRows />
       {chats.length === 0 ? (
         <div className="text-muted-foreground flex flex-col gap-2 text-sm">
           <p>No summaries yet. Paste a link above to create your first one; the chat stays here for follow-up questions.</p>

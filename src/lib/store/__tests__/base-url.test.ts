@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { isAllowedBaseUrl } from "../settings"
+import { isAllowedBaseUrl } from "../profile-schema"
 
 describe("isAllowedBaseUrl", () => {
   it.each([

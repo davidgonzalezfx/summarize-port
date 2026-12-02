@@ -1,21 +1,17 @@
-import { buildSummaryUserPrompt } from "@/lib/prompts"
-import type { Settings, SourceMeta } from "@/lib/store/types"
+import { buildSummaryUserPrompt } from "../prompts"
+import type { Settings, SourceMeta } from "../store/types"
 
-/** Settings, title and prompts for one summary. `model` overrides the stored model when given. */
+/** Title and prompts for one summary. The prompt text is the same one the summarize route used. */
 export function buildSummaryRequest({
   source,
   text,
-  storedSettings,
-  model,
+  settings,
 }: {
   source: SourceMeta
   text: string
-  storedSettings: Settings
-  model?: string
+  settings: Settings
 }) {
-  const settings = model ? { ...storedSettings, model } : storedSettings
   return {
-    settings,
     title: source.title ?? new URL(source.canonicalUrl).hostname,
     system: settings.systemPrompt,
     prompt: buildSummaryUserPrompt({

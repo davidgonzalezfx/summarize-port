@@ -1,9 +1,7 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible"
 import { z } from "zod"
 
-import type { Settings } from "./store/types"
-
-type LlmSettings = Pick<Settings, "baseUrl" | "apiKey" | "model">
+import type { ResolvedProfile } from "./store/types"
 
 const MODELS_TIMEOUT_MS = 10_000
 
@@ -14,21 +12,21 @@ const ModelsResponseSchema = z.object({
   data: z.array(z.object({ id: z.string() })),
 })
 
-/** Chat model for an OpenAI-compatible endpoint, for use with `streamText`. */
-export function createLlm(settings: LlmSettings) {
+/** Chat model for a profile's OpenAI-compatible endpoint, for use with `streamText`. */
+export function createLlm(profile: Pick<ResolvedProfile, "baseUrl" | "apiKey" | "model">) {
   const provider = createOpenAICompatible({
     name: "llm",
-    baseURL: settings.baseUrl.replace(/\/+$/, ""),
-    apiKey: settings.apiKey || undefined,
+    baseURL: profile.baseUrl.replace(/\/+$/, ""),
+    apiKey: profile.apiKey || undefined,
     fetch: noRedirectFetch,
   })
-  return provider(settings.model)
+  return provider(profile.model)
 }
 
 /** Model ids from `GET {baseUrl}/models`, sorted. Throws a readable Error on failure. */
-export async function listModels(settings: Pick<Settings, "baseUrl" | "apiKey">): Promise<string[]> {
-  const url = `${settings.baseUrl.replace(/\/+$/, "")}/models`
-  const headers: Record<string, string> = settings.apiKey ? { Authorization: `Bearer ${settings.apiKey}` } : {}
+export async function listModels(profile: Pick<ResolvedProfile, "baseUrl" | "apiKey">): Promise<string[]> {
+  const url = `${profile.baseUrl.replace(/\/+$/, "")}/models`
+  const headers: Record<string, string> = profile.apiKey ? { Authorization: `Bearer ${profile.apiKey}` } : {}
 
   let response: Response
   try {

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { modelOptions } from "@/components/summary/model-options"
-import type { ModelListState } from "@/components/summary/use-model-list"
+import type { ModelListState } from "@/components/settings/use-profile-models"
 
 export function ModelField({
   value,
@@ -25,7 +25,7 @@ export function ModelField({
           Model
         </label>
         <Button type="button" variant="ghost" size="sm" onClick={onRefresh} disabled={loading}>
-          <RefreshCw className={loading ? "animate-spin" : undefined} />
+          <RefreshCw className={loading ? "motion-safe:animate-spin" : undefined} />
           Refresh
         </Button>
       </div>

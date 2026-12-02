@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation"
 import { ExternalLink } from "lucide-react"
+import { ProfileSwitcher } from "@/components/profiles/profile-switcher"
 import { ChatThread } from "@/components/summary/chat-thread"
+import { CostBadge } from "@/components/summary/cost-badge"
 import { DeleteSummaryButton } from "@/components/summary/delete-summary-button"
 import { stripLeadingTitle } from "@/components/summary/strip-leading-title"
+import { summarizeUsage } from "@/components/summary/usage-totals"
+import { listProfiles } from "@/lib/store/profiles"
 import { getChat } from "@/lib/store/chats"
 import { getSource } from "@/lib/store/sources"
 
@@ -12,18 +16,21 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
   const { id } = await params
   const chat = await getChat(id)
   if (!chat) notFound()
-  const source = await getSource(chat.sourceId)
+  const [source, profiles] = await Promise.all([getSource(chat.sourceId), listProfiles()])
   const messages = chat.messages.map((message, index) =>
     index === 0 && message.role === "assistant"
       ? { ...message, content: stripLeadingTitle(message.content, chat.title) }
       : message,
   )
+  const profileNames = Object.fromEntries(profiles.map((profile) => [profile.id, profile.name]))
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6">
         <h1 className="min-w-0 truncate text-lg font-semibold">{chat.title}</h1>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <CostBadge totals={summarizeUsage(chat.messages)} profileNames={profileNames} />
+          <ProfileSwitcher />
           {source && (
             <a
               href={source.canonicalUrl}

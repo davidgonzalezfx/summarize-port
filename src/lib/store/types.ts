@@ -18,6 +18,8 @@ export type ChatMessage = {
   role: "user" | "assistant"
   content: string
   createdAt: string
+  /** Set on assistant messages from a model run. */
+  usage?: Usage
 }
 
 /** A chat turn as the model and the thread UI see it. */
@@ -37,18 +39,46 @@ export type Chat = {
   messages: ChatMessage[]
 }
 
+/** Settings that apply to every profile. */
 export type Settings = {
-  baseUrl: string
-  apiKey: string
-  model: string
   summaryLength: SummaryLength
   language: string
   systemPrompt: string
 }
 
-/** Settings as sent to the browser: the API key is masked and never returned in full. */
-export type PublicSettings = Omit<Settings, "apiKey"> & {
+/** A saved OpenAI-compatible endpoint. `apiKey` is server-only; prices are per million tokens, null when unknown. */
+export type Profile = {
+  id: string
+  name: string
+  baseUrl: string
+  apiKey: string
+  model: string
+  inputPricePerMTok: number | null
+  outputPricePerMTok: number | null
+}
+
+/** A profile as sent to the browser: the API key is masked and never returned in full. */
+export type PublicProfile = Omit<Profile, "apiKey"> & {
   apiKey: string
   hasApiKey: boolean
+}
+
+/** A profile that passed resolution and may be used to call its endpoint. Server-only. */
+export type ResolvedProfile = Profile
+
+/**
+ * Tokens and cost of one model run. A token count is null when the provider did not report it.
+ * `costUsd` is null unless both counts and both prices are known.
+ */
+export type Usage = {
+  profileId: string
+  model: string
+  inputTokens: number | null
+  outputTokens: number | null
+  costUsd: number | null
+}
+
+/** Settings as sent to the browser. */
+export type PublicSettings = Settings & {
   defaultSystemPrompt: string
 }

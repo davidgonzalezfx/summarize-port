@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import os from "node:os"
 import path from "node:path"
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
 
 type Store = {
   sources: typeof import("../sources")
@@ -110,54 +110,17 @@ describe("chats", () => {
 })
 
 describe("settings", () => {
-  beforeEach(() => {
-    process.env.LLM_BASE_URL = "http://env.example/v1"
-    process.env.LLM_API_KEY = "sk-env-secret-key-1234"
-    process.env.LLM_MODEL = "env-model"
-  })
-
-  it("merges stored settings over environment defaults", async () => {
+  it("returns the general defaults and saves only general fields", async () => {
     const before = await store.settings.getSettings()
-    expect(before.baseUrl).toBe("http://env.example/v1")
-    expect(before.model).toBe("env-model")
-    expect(before.summaryLength).toBe("medium")
-    expect(before.language).toBe("auto")
+    expect(before).toEqual({ summaryLength: "medium", language: "auto", systemPrompt: expect.any(String) })
 
-    await store.settings.saveSettings({ model: "stored-model", summaryLength: "long" })
+    await store.settings.saveSettings({ summaryLength: "long", language: "de" })
     const after = await store.settings.getSettings()
-    expect(after.model).toBe("stored-model")
-    expect(after.summaryLength).toBe("long")
-    expect(after.baseUrl).toBe("http://env.example/v1")
+    expect(after).toMatchObject({ summaryLength: "long", language: "de" })
   })
 
-  it("rejects a non-http base URL", async () => {
-    await expect(store.settings.saveSettings({ baseUrl: "ftp://example.com" })).rejects.toThrow()
-    await expect(store.settings.saveSettings({ baseUrl: "not a url" })).rejects.toThrow()
-  })
-
-  it("keeps the stored key for any value that still contains a mask character", async () => {
-    await store.settings.saveSettings({ apiKey: "sk-keep-this-key-5555" })
-    await store.settings.saveSettings({ apiKey: "sk-old…5555" })
-    expect((await store.settings.getSettings()).apiKey).toBe("sk-keep-this-key-5555")
-
-    await store.settings.saveSettings({ apiKey: "••••••••" })
-    expect((await store.settings.getSettings()).apiKey).toBe("sk-keep-this-key-5555")
-
-    await store.settings.saveSettings({ apiKey: "sk-another-full-key-7777" })
-    expect((await store.settings.getSettings()).apiKey).toBe("sk-another-full-key-7777")
-  })
-
-  it("keeps the stored key when the masked value is echoed back", async () => {
-    const masked = store.settings.toPublicSettings(await store.settings.getSettings()).apiKey
-    expect(masked).not.toContain("env-secret")
-
-    await store.settings.saveSettings({ apiKey: "sk-new-replacement-key-9999" })
-    expect((await store.settings.getSettings()).apiKey).toBe("sk-new-replacement-key-9999")
-
-    const echoed = store.settings.maskApiKey("sk-new-replacement-key-9999")
-    await store.settings.saveSettings({ apiKey: echoed, model: "m2" })
-    const after = await store.settings.getSettings()
-    expect(after.apiKey).toBe("sk-new-replacement-key-9999")
-    expect(after.model).toBe("m2")
+  it("rejects connection fields, which now live in profiles", async () => {
+    await expect(store.settings.saveSettings({ baseUrl: "https://example.com/v1" })).rejects.toThrow()
+    await expect(store.settings.saveSettings({ model: "m" })).rejects.toThrow()
   })
 })

@@ -6,6 +6,12 @@ export function jsonError(status: number, error: string): Response {
   return Response.json({ ok: false, error }, { status })
 }
 
+/** Body-less POSTS have no content type to check, so the browser's Sec-Fetch-Site header is required instead. */
+export function rejectCrossSite(request: Request): Response | null {
+  const site = request.headers.get("sec-fetch-site")
+  return site === "same-origin" || site === "none" ? null : jsonError(403, "Cross-site requests are not allowed.")
+}
+
 export type JsonBodyResult = { ok: true; data: unknown } | { ok: false; response: Response }
 
 const isJsonContentType = (value: string | null): boolean =>

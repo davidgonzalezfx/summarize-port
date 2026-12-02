@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { postJson, readErrorMessage } from "@/components/common/api"
 import { readTextStream } from "@/components/summary/read-text-stream"
 import type { HistoryMessage } from "@/lib/store/types"
@@ -9,6 +10,7 @@ export function useChatThread(chatId: string, initialMessages: HistoryMessage[])
   const [draft, setDraft] = useState("")
   const [pending, setPending] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const router = useRouter()
 
   const send = async () => {
     const message = draft.trim()
@@ -22,6 +24,7 @@ export function useChatThread(chatId: string, initialMessages: HistoryMessage[])
       if (!response.ok) throw new Error(await readErrorMessage(response, "The question could not be answered."))
       const answer = await readTextStream(response, setPending)
       setMessages((previous) => [...previous, { role: "assistant", content: answer }])
+      router.refresh()
     } catch (caught) {
       setMessages((previous) => previous.slice(0, -1))
       setDraft(message)
