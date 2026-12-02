@@ -71,8 +71,8 @@ export function RawLibrary() {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
-      <RawFileList files={files} selectedId={selected.id} onSelect={setPicked} onDeleted={removeFile} />
-      <RawFileViewer key={selected.id} file={selected} />
+      <RawFileList files={files} selectedId={selected.id} onSelect={setPicked} />
+      <RawFileViewer key={selected.id} file={selected} onDeleted={removeFile} />
     </div>
   )
 }

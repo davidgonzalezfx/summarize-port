@@ -4,6 +4,7 @@ import { Copy, Download } from "lucide-react"
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
+import { DeleteRawButton } from "@/components/raw/delete-raw-button"
 import type { RawFile } from "@/components/raw/types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -12,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 
 type TextState = { status: "loading" } | { status: "ready"; text: string } | { status: "error" }
 
-export function RawFileViewer({ file }: { file: RawFile }) {
+export function RawFileViewer({ file, onDeleted }: { file: RawFile; onDeleted: (id: string) => void }) {
   const [textState, setTextState] = useState<TextState>({ status: "loading" })
 
   useEffect(() => {
@@ -55,6 +56,7 @@ export function RawFileViewer({ file }: { file: RawFile }) {
               Download
             </a>
           </Button>
+          <DeleteRawButton id={file.id} filename={file.filename} onDeleted={() => onDeleted(file.id)} />
         </div>
       </CardHeader>
       <CardContent>
